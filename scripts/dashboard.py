@@ -198,10 +198,17 @@ def render_timeline_bar(entries, status, asof):
         f'<div class="tl-segment" style="left:{a}%;width:{max(b - a, 0.6)}%;background:{c}" title="{html.escape(label)}"></div>'
         for a, b, c, label in segments
     )
-    dot_html = "".join(
-        f'<div class="tl-dot" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>'
-        for p, c, label in dots
-    )
+
+    dots.sort(key=lambda d: d[0])
+    dot_parts = []
+    for i, (p, c, label) in enumerate(dots):
+        above = i % 2 == 0
+        row_cls = "tl-dot-above" if above else "tl-dot-below"
+        stem_cls = "tl-stem-above" if above else "tl-stem-below"
+        dot_parts.append(f'<div class="tl-stem {stem_cls}" style="left:{p}%"></div>')
+        dot_parts.append(f'<div class="tl-dot {row_cls}" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>')
+    dot_html = "".join(dot_parts)
+
     today_pct = pct(asof)
     legend_items = [
         ("period", EVENT_COLORS["period"]), ("spotting", EVENT_COLORS["spotting"]),
@@ -289,9 +296,11 @@ def render_full_log(entries):
 def render_html(config, entries, status, asof, record_dir):
     cards = []
     if status["pregnancy_mode"]:
-        cards.append(render_card("Status", "hCG+", accent=True))
-        cards.append(render_card("Gestational age", f'{status["gestational_age"] // 7}w {status["gestational_age"] % 7}d' if status["gestational_age"] is not None else "—"))
+        cards.append(render_card("Gestational age", f'{status["gestational_age"] // 7}w {status["gestational_age"] % 7}d' if status["gestational_age"] is not None else "—", accent=True))
         cards.append(render_card("Estimated due date", fmt_date(status["due_date"])))
+        if status["last_test"]:
+            t = status["last_test"]
+            cards.append(render_card("Last test", f'{t.get("subtype", "")} · {t.get("confirmed", "?")}', fmt_date_short(t["date"])))
     else:
         cards.append(render_card("Cycle day", status["cycle_day"] if status["cycle_day"] else "—"))
         cards.append(render_card("Avg cycle length", f'{status["avg_len"]}d' if status["avg_len"] else "—"))
@@ -330,12 +339,16 @@ def render_html(config, entries, status, asof, record_dir):
     max-width: 760px; margin: 0 auto; padding: 32px 20px 80px;
   }}
   .topbar {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }}
-  h1 {{ font-size: 1.4rem; margin: 0 0 4px; }}
+  h1 {{
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.5rem; font-weight: 700; margin: 0 0 4px;
+  }}
   .subtitle {{ color: var(--muted); font-size: 0.85rem; }}
-  .buttons {{ display: flex; gap: 8px; }}
+  .buttons {{ display: flex; gap: 6px; flex-shrink: 0; }}
   .pill-btn {{
     background: var(--card-bg); color: var(--ink); border: 1px solid var(--border);
-    border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; cursor: pointer;
+    border-radius: 999px; padding: 5px 11px; font-size: 0.75rem; cursor: pointer;
+    white-space: nowrap;
   }}
   .pill-btn.primary {{ background: var(--accent); color: #fff; border: none; }}
   .section {{ background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }}
@@ -349,11 +362,19 @@ def render_html(config, entries, status, asof, record_dir):
   .banner {{ border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }}
   .banner.positive {{ background: var(--pos-bg); color: var(--pos-ink); }}
   .banner.neutral {{ background: var(--neu-bg); color: var(--neu-ink); }}
-  .tl-track {{ position: relative; height: 40px; margin: 20px 8px 8px; }}
-  .tl-line {{ position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); transform: translateY(-50%); }}
-  .tl-segment {{ position: absolute; top: 50%; height: 6px; border-radius: 3px; transform: translateY(-50%); }}
-  .tl-dot {{ position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); }}
-  .tl-today {{ position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--accent); }}
+  .tl-track {{ position: relative; height: 30px; margin: 40px 10px 34px; }}
+  .tl-line {{ position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); border-radius: 2px; transform: translateY(-50%); }}
+  .tl-segment {{ position: absolute; top: 50%; height: 7px; border-radius: 4px; transform: translateY(-50%); }}
+  .tl-stem {{ position: absolute; width: 1px; background: var(--border); }}
+  .tl-stem-above {{ top: -22px; height: 22px; }}
+  .tl-stem-below {{ top: 50%; height: 22px; }}
+  .tl-dot {{
+    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    transform: translate(-50%, -50%); border: 2px solid var(--card-bg);
+  }}
+  .tl-dot-above {{ top: -22px; }}
+  .tl-dot-below {{ top: calc(50% + 22px); }}
+  .tl-today {{ position: absolute; top: -30px; bottom: -30px; width: 2px; background: var(--accent); }}
   .tl-today span {{ position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }}
   .legend {{ display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }}
   .legend-item {{ display: flex; align-items: center; gap: 5px; }}
