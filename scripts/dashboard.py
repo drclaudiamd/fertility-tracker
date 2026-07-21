@@ -217,9 +217,12 @@ def render_timeline_bar(entries, status, asof):
     if status.get("fertile_window"):
         blo, bhi = status["fertile_window"]
         a, b = pct(blo), pct(bhi)
+        width = max(b - a, 3)
         bracket_html = f"""
-        <div class="tl-bracket" style="left:{a}%;width:{max(b - a, 1)}%"></div>
-        <div class="tl-bracket-label" style="left:{(a + b) / 2}%">ovulation</div>"""
+        <div class="tl-bracket" style="left:{a}%;width:{width}%"></div>
+        <div class="tl-bracket-cap" style="left:{a}%"></div>
+        <div class="tl-bracket-cap" style="left:{a + width}%"></div>
+        <div class="tl-bracket-label" style="left:{a + width / 2}%">ovulation</div>"""
 
     dots.sort(key=lambda d: d[0])
     dot_parts = []
@@ -385,10 +388,14 @@ def render_html(config, entries, status, asof, record_dir):
   .banner {{ border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }}
   .banner.positive {{ background: var(--pos-bg); color: var(--pos-ink); }}
   .banner.neutral {{ background: var(--neu-bg); color: var(--neu-ink); }}
-  .tl-track {{ position: relative; height: 3px; margin: 76px 10px 40px; }}
+  .tl-track {{ position: relative; height: 3px; margin: 76px 10px 60px; }}
   .tl-bracket {{
     position: absolute; top: -46px; height: 2px; border-radius: 1px;
     background: {EVENT_COLORS["ovulation-est"]};
+  }}
+  .tl-bracket-cap {{
+    position: absolute; top: -49px; width: 2px; height: 8px;
+    background: {EVENT_COLORS["ovulation-est"]}; transform: translateX(-50%);
   }}
   .tl-bracket-label {{
     position: absolute; top: -60px; transform: translateX(-50%); font-size: 0.7rem;
