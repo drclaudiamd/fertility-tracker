@@ -46,9 +46,14 @@ as a PDF**:
    This renders `~/.fertility-tracker/dashboard.html` — a status summary
    (cycle day and fertile window, or gestational age and due date in
    pregnancy mode), a visual cycle timeline, detailed test results with
-   photos, and a condensed full log. Light/dark theme toggle built in. Click
-   **Download PDF** on the page itself to export it — that's just the
-   browser's print dialog, so nothing leaves your machine.
+   photos, and a condensed full log. Light/dark theme toggle built in.
+
+   For a PDF, there are two ways: click **Print / Save as PDF** on the page
+   itself (that's the browser's print dialog — always a manual step, browsers
+   don't allow a silent one-click save), or run
+   `python3 scripts/export_pdf.py ~/.fertility-tracker/dashboard.html` for a
+   real file written directly with no dialog at all (uses Chrome's built-in
+   headless PDF export, so nothing leaves your machine either way).
 
 ## Example output
 
@@ -58,7 +63,8 @@ as a PDF**:
 
 Want to see the whole thing, not just a screenshot? Download
 [`example/demo-dashboard.html`](example/demo-dashboard.html) and open it in
-your browser — it's the real rendered output from
+your browser, or view [`example/demo-dashboard.pdf`](example/demo-dashboard.pdf)
+right here on GitHub — both are the real rendered output from
 [`example/demo-record.md`](example/demo-record.md), fake data end to end.
 
 ## Commands
