@@ -189,16 +189,16 @@ def render_timeline_bar(entries, status, asof):
             end = parse_date(e["end"]) if e.get("end") and re.match(r"\d{4}-\d{2}-\d{2}", e["end"]) else start
             segments.append((pct(start), pct(end), EVENT_COLORS["period"], "period"))
         elif e["type"] == "symptom" and "spotting" in e.get("items", "").lower():
-            dots.append((pct(e["date"]), EVENT_COLORS["spotting"], "spotting", True))
+            dots.append((pct(e["date"]), EVENT_COLORS["spotting"], "spotting", False))
         elif e["type"] == "test" and e.get("subtype") == "LH":
             if e.get("confirmed") == "POSITIVE":
                 dots.append((pct(e["date"]), EVENT_COLORS["LH-positive"], "LH positive", False))
             else:
                 dots.append((pct(e["date"]), EVENT_COLORS["LH-negative"], "LH negative", False))
         elif e["type"] == "note" and "intercourse" in e.get("notes", "").lower():
-            dots.append((pct(e["date"]), EVENT_COLORS["intercourse"], "intercourse", True))
+            dots.append((pct(e["date"]), EVENT_COLORS["intercourse"], "intercourse", False))
         elif e["type"] == "note":
-            dots.append((pct(e["date"]), EVENT_COLORS["note"], "note", True))
+            dots.append((pct(e["date"]), EVENT_COLORS["note"], "note", False))
 
     if status.get("ovulation_est"):
         dots.append((pct(status["ovulation_est"]), EVENT_COLORS["ovulation-est"], "ovulation (est.)", False))
@@ -388,7 +388,7 @@ def render_html(config, entries, status, asof, record_dir):
   .banner {{ border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }}
   .banner.positive {{ background: var(--pos-bg); color: var(--pos-ink); }}
   .banner.neutral {{ background: var(--neu-bg); color: var(--neu-ink); }}
-  .tl-track {{ position: relative; height: 3px; margin: 76px 10px 60px; }}
+  .tl-track {{ position: relative; height: 3px; margin: 76px 10px 34px; }}
   .tl-bracket {{
     position: absolute; top: -46px; height: 2px; border-radius: 1px;
     background: {EVENT_COLORS["ovulation-est"]};
@@ -401,7 +401,7 @@ def render_html(config, entries, status, asof, record_dir):
     position: absolute; top: -60px; transform: translateX(-50%); font-size: 0.7rem;
     font-weight: 600; color: {EVENT_COLORS["ovulation-est"]}; white-space: nowrap;
   }}
-  .tl-ticks {{ position: absolute; top: -26px; left: 0; right: 0; height: 14px; }}
+  .tl-ticks {{ position: absolute; top: 16px; left: 0; right: 0; height: 14px; }}
   .tl-tick {{
     position: absolute; transform: translateX(-50%); font-size: 0.65rem;
     color: var(--muted); opacity: 0.7; white-space: nowrap;
