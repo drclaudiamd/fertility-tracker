@@ -44,35 +44,25 @@
   .banner { border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }
   .banner.positive { background: var(--pos-bg); color: var(--pos-ink); }
   .banner.neutral { background: var(--neu-bg); color: var(--neu-ink); }
-  .tl-track { position: relative; height: 3px; margin: 76px 10px 34px; }
-  .tl-bracket {
-    position: absolute; top: -46px; height: 2px; border-radius: 1px;
-    background: #3d6f99;
-  }
-  .tl-bracket-cap {
-    position: absolute; top: -49px; width: 2px; height: 8px;
-    background: #3d6f99; transform: translateX(-50%);
-  }
-  .tl-bracket-label {
-    position: absolute; top: -60px; transform: translateX(-50%); font-size: 0.7rem;
-    font-weight: 600; color: #3d6f99; white-space: nowrap;
-  }
-  .tl-ticks { position: absolute; top: 16px; left: 0; right: 0; height: 14px; }
+  .tl-track { position: relative; height: 3px; margin: 34px 10px 48px; }
+  .tl-ticks { position: absolute; top: calc(50% + 30px); left: 0; right: 0; height: 14px; }
   .tl-tick {
     position: absolute; transform: translateX(-50%); font-size: 0.65rem;
     color: var(--muted); opacity: 0.7; white-space: nowrap;
   }
   .tl-line { position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); border-radius: 2px; transform: translateY(-50%); }
   .tl-segment { position: absolute; top: 50%; height: 7px; border-radius: 4px; transform: translateY(-50%); }
+  .tl-stem { position: absolute; width: 1px; background: var(--border); }
+  .tl-stem-above { top: -16px; height: 16px; }
+  .tl-stem-below { top: 50%; height: 16px; }
   .tl-dot {
-    position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%;
+    position: absolute; width: 9px; height: 9px; border-radius: 50%;
     transform: translate(-50%, -50%); border: 2px solid var(--card-bg);
   }
-  .tl-label {
-    position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.65rem;
-    color: var(--muted); white-space: nowrap; text-align: center;
-  }
-  .tl-today { position: absolute; top: -50px; bottom: -20px; width: 2px; background: var(--accent); }
+  .tl-dot-flat { top: 50%; }
+  .tl-dot-above { top: -16px; }
+  .tl-dot-below { top: calc(50% + 16px); }
+  .tl-today { position: absolute; top: -20px; bottom: -30px; width: 2px; background: var(--accent); }
   .tl-today span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
   .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }
   .legend-item { display: flex; align-items: center; gap: 5px; }
@@ -141,15 +131,10 @@
     <div class="section">
       <h2 class="section-title">Cycle Timeline</h2>
       <div class="tl-track">
-        <div class="tl-ticks"><div class="tl-tick" style="left:0.0%">d1</div><div class="tl-tick" style="left:6.73%">d8</div><div class="tl-tick" style="left:13.46%">d15</div><div class="tl-tick" style="left:20.19%">d22</div><div class="tl-tick" style="left:26.92%">d29</div><div class="tl-tick" style="left:33.65%">d36</div><div class="tl-tick" style="left:40.38%">d43</div><div class="tl-tick" style="left:47.12%">d50</div><div class="tl-tick" style="left:53.85%">d57</div><div class="tl-tick" style="left:60.58%">d64</div><div class="tl-tick" style="left:67.31%">d71</div><div class="tl-tick" style="left:74.04%">d78</div><div class="tl-tick" style="left:80.77%">d85</div><div class="tl-tick" style="left:87.5%">d92</div><div class="tl-tick" style="left:94.23%">d99</div></div>
-        
-        <div class="tl-bracket" style="left:26.92%;width:3%"></div>
-        <div class="tl-bracket-cap" style="left:26.92%"></div>
-        <div class="tl-bracket-cap" style="left:29.92%"></div>
-        <div class="tl-bracket-label" style="left:28.42%">ovulation</div>
+        <div class="tl-ticks"><div class="tl-tick" style="left:0.0%">Jan 1</div><div class="tl-tick" style="left:13.46%">Jan 15</div><div class="tl-tick" style="left:26.92%">Jan 29</div><div class="tl-tick" style="left:40.38%">Feb 12</div><div class="tl-tick" style="left:53.85%">Feb 26</div><div class="tl-tick" style="left:67.31%">Mar 12</div><div class="tl-tick" style="left:80.77%">Mar 26</div><div class="tl-tick" style="left:94.23%">Apr 9</div></div>
         <div class="tl-line"></div>
         <div class="tl-segment" style="left:0.0%;width:3.85%;background:#c0335a" title="period"></div>
-        <div class="tl-dot" style="left:13.46%;background:#e59a6a" title="spotting"></div><div class="tl-dot" style="left:20.19%;background:#4a4a4a" title="intercourse"></div><div class="tl-dot" style="left:25.0%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot" style="left:26.92%;background:#3a9b5c" title="LH positive"></div><div class="tl-dot" style="left:26.92%;background:#3d6f99" title="ovulation (est.)"></div><div class="tl-dot" style="left:27.88%;background:#4a4a4a" title="intercourse"></div><div class="tl-dot" style="left:28.85%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot" style="left:83.65%;background:#7a6b73" title="note"></div>
+        <div class="tl-dot tl-dot-flat" style="left:13.46%;background:#e59a6a" title="spotting"></div><div class="tl-dot tl-dot-flat" style="left:20.19%;background:#4a4a4a" title="intercourse"></div><div class="tl-stem tl-stem-above" style="left:25.0%"></div><div class="tl-dot tl-dot-above" style="left:25.0%;background:#9a9a9a" title="LH negative"></div><div class="tl-stem tl-stem-below" style="left:26.92%"></div><div class="tl-dot tl-dot-below" style="left:26.92%;background:#3a9b5c" title="LH positive"></div><div class="tl-stem tl-stem-above" style="left:26.92%"></div><div class="tl-dot tl-dot-above" style="left:26.92%;background:#3d6f99" title="ovulation (est.)"></div><div class="tl-stem tl-stem-below" style="left:27.88%"></div><div class="tl-dot tl-dot-below" style="left:27.88%;background:#4a4a4a" title="intercourse"></div><div class="tl-stem tl-stem-above" style="left:28.85%"></div><div class="tl-dot tl-dot-above" style="left:28.85%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot tl-dot-flat" style="left:83.65%;background:#7a6b73" title="note"></div>
         <div class="tl-today" style="left:100.0%"><span>today</span></div>
       </div>
       <div class="legend"><span class="legend-item"><span class="legend-dot" style="background:#c0335a"></span>period</span><span class="legend-item"><span class="legend-dot" style="background:#e59a6a"></span>spotting</span><span class="legend-item"><span class="legend-dot" style="background:#3a9b5c"></span>LH positive</span><span class="legend-item"><span class="legend-dot" style="background:#9a9a9a"></span>LH negative</span><span class="legend-item"><span class="legend-dot" style="background:#3d6f99"></span>ovulation (est.)</span><span class="legend-item"><span class="legend-dot" style="background:#4a4a4a"></span>intercourse</span><span class="legend-item"><span class="legend-dot" style="background:#7a6b73"></span>note</span></div>
