@@ -114,6 +114,13 @@ type distort apparent intensity — when the call is close (e.g. LH test line
 *about* equal to control, or a very faint possible hCG line), rate confidence
 low/medium and ask the user to confirm.
 
+Vision reads skew conservative on faint lines — more likely to call a
+borderline or low-signal line negative/ambiguous than the user's own eyes do.
+When the user reports seeing a line the read didn't resolve, don't argue from
+the photo alone; their direct visual report outweighs a marginal negative
+read, especially at low signal levels. Their confirmed value is always what
+gets stored.
+
 ### Densitometry
 
 Whenever a call is close, run `scripts/densitometry.py` rather than eyeballing

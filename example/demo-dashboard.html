@@ -1,0 +1,197 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dr. Claudia — Dashboard</title>
+<style>
+  :root {
+    --bg: #faf7f5; --card-bg: #ffffff; --ink: #2a1f2b; --muted: #7a6b73;
+    --accent: #b3597a; --border: #ece2e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink);
+    max-width: 720px; margin: 0 auto; padding: 32px 20px 80px;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .card-value { font-size: 1.3rem; font-weight: 600; margin-top: 4px; }
+  .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .entry { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .entry-date { width: 100px; flex-shrink: 0; color: var(--muted); font-size: 0.85rem; }
+  .entry-tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--border); margin-right: 8px; }
+  .field { font-size: 0.85rem; color: var(--muted); margin-right: 10px; }
+  #save-pdf {
+    position: fixed; top: 20px; right: 20px; background: var(--accent); color: #fff;
+    border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.9rem;
+    cursor: pointer;
+  }
+  @media print { #save-pdf { display: none; } body { max-width: none; } }
+</style>
+</head>
+<body>
+  <button id="save-pdf" onclick="window.print()">Save as PDF</button>
+  <h1>Dr. Claudia</h1>
+  <div class="subtitle">As of Apr 15, 2025</div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Gestational age</div>
+      <div class="card-value">6w 2d</div>
+      
+    </div>
+    <div class="card">
+      <div class="card-label">Estimated due date</div>
+      <div class="card-value">Dec 7, 2025</div>
+      <div class="card-sub">Naegele estimate — confirm with a clinician</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Last test</div>
+      <div class="card-value">hCG · POSITIVE</div>
+      <div class="card-sub">Mar 29, 2025</div>
+    </div></div>
+  <h2 style="font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;">Timeline</h2>
+  
+    <div class="entry">
+      <div class="entry-date">Apr 10, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--symptom">symptom</span>
+        <span class="field"><b>items:</b> nausea, food aversion (coffee)</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Apr 2, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--symptom">symptom</span>
+        <span class="field"><b>items:</b> nausea (mild, mornings), fatigue</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Mar 29, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--note">note</span>
+        <span class="field"><b>notes:</b> Switched to pregnancy mode. LMP set to 2025-03-02.</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Mar 29, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--test">test · hCG</span>
+        <span class="field"><b>confirmed:</b> POSITIVE</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Mar 27, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--test">test · hCG</span>
+        <span class="field"><b>confirmed:</b> POSITIVE</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Mar 19, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--symptom">symptom</span>
+        <span class="field"><b>items:</b> fatigue, sore breasts</span> <span class="field"><b>notes:</b> more tired than usual this week</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Mar 2, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--period">period</span>
+        <span class="field"><b>start:</b> 2025-03-02</span> <span class="field"><b>end:</b> 2025-03-06</span> <span class="field"><b>flow:</b> light</span> <span class="field"><b>notes:</b> lighter than usual</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Feb 13, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--note">note</span>
+        <span class="field"><b>notes:</b> Peak day felt earlier than last cycle — day 13 vs day 17.</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Feb 13, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--test">test · LH</span>
+        <span class="field"><b>confirmed:</b> POSITIVE</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Feb 11, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--symptom">symptom</span>
+        <span class="field"><b>items:</b> headache</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Jan 31, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--period">period</span>
+        <span class="field"><b>start:</b> 2025-01-31</span> <span class="field"><b>end:</b> 2025-02-04</span> <span class="field"><b>flow:</b> medium</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Jan 17, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--symptom">symptom</span>
+        <span class="field"><b>items:</b> mild cramps, slight breast tenderness</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Jan 17, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--test">test · LH</span>
+        <span class="field"><b>confirmed:</b> POSITIVE</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Jan 16, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--test">test · LH</span>
+        <span class="field"><b>confirmed:</b> NEGATIVE</span> <span class="field"><b>notes:</b> one really was fainter, not just lighting. Surge was still building.</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Jan 15, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--test">test · LH</span>
+        <span class="field"><b>confirmed:</b> NEGATIVE</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Jan 14, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--symptom">symptom</span>
+        <span class="field"><b>items:</b> spotting</span>
+      </div>
+    </div>
+
+    <div class="entry">
+      <div class="entry-date">Jan 3, 2025</div>
+      <div class="entry-body">
+        <span class="entry-tag entry-tag--period">period</span>
+        <span class="field"><b>start:</b> 2025-01-03</span> <span class="field"><b>end:</b> 2025-01-07</span> <span class="field"><b>flow:</b> medium</span>
+      </div>
+    </div>
+</body>
+</html>

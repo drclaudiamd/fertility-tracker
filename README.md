@@ -14,24 +14,28 @@ Copy this folder into `~/.claude/skills/fertility-tracker/`.
 
 ## Key flow
 
-1. **Upload a photo** of a test strip, with the date and time it was taken.
-   Say what kind it is (ovulation/LH or pregnancy/hCG) or let it ask.
-   ```
-   /fertility-tracker test
-   ```
-   The strip is read, a result and confidence are given, you confirm or
-   correct it, and it's appended to your local ledger
-   (`~/.fertility-tracker/record.md`).
+In practice, you don't need to think about commands much. Just drop in a
+photo of your test strip, say the date, and mention whatever else is going
+on — symptoms, activity, anything:
 
-2. **Log periods, symptoms, and notes** the same way:
-   ```
-   /fertility-tracker period
-   /fertility-tracker symptom
-   /fertility-tracker note
-   ```
+> *"here's today's test, 4/12, also had some cramping and felt pretty tired"*
 
-3. **Open the dashboard** whenever you want the full picture, or **save it as
-   a PDF**:
+That's it. It reads the strip, gives you a result and confidence, checks with
+you before logging anything ambiguous, and appends the test **and** the
+symptoms to your local ledger (`~/.fertility-tracker/record.md`) in one go.
+Periods and free-text notes work the same way — just say what happened and
+when.
+
+If you'd rather be explicit, the underlying commands are there too:
+`/fertility-tracker test`, `period`, `symptom`, `note`.
+
+The point isn't just logging — it's combining everything you've got
+(ovulation/LH tests, period history, cervical mucus, symptoms) to actually
+figure out when you're most fertile, not just guessing from a generic
+28-day calendar.
+
+**Open the dashboard** whenever you want the full picture, or **save it as
+a PDF**:
    ```
    /fertility-tracker dashboard
    ```
@@ -46,6 +50,11 @@ Copy this folder into `~/.claude/skills/fertility-tracker/`.
 *(Sample data shown below — not a real record.)*
 
 ![Dashboard example](assets/dashboard-example.jpg)
+
+Want to see the whole thing, not just a screenshot? Download
+[`example/demo-dashboard.html`](example/demo-dashboard.html) and open it in
+your browser — it's the real rendered output from
+[`example/demo-record.md`](example/demo-record.md), fake data end to end.
 
 ## Commands
 
@@ -65,7 +74,10 @@ Copy this folder into `~/.claude/skills/fertility-tracker/`.
 - **Local-first.** Everything lives in `~/.fertility-tracker/` on your
   machine. Nothing is uploaded, synced, or stored remotely.
 - **You confirm every read.** Vision reads of test strips are an assist —
-  your confirmed value is what actually gets stored.
+  your confirmed value is what actually gets stored. In practice the model
+  reads faint lines conservatively (it'll call a borderline line negative or
+  low-confidence more often than not) — trust your own eyes on close calls
+  and correct it. Your confirmation always wins.
 - **Append-only.** Entries are never silently overwritten; corrections are
   explicit and the prior value stays visible.
 - **Ambiguous means it says so.** Low-confidence reads are flagged and ask
