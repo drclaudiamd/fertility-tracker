@@ -25,9 +25,6 @@ time: ~09:14
 vision: test line fainter than control → NEGATIVE. confidence: high
 confirmed: NEGATIVE
 
-### 2027-01-15 · note
-Intercourse.
-
 ### 2027-01-16 · test · LH
 photo: photos/lh-digital-strip.jpg
 time: ~08:30

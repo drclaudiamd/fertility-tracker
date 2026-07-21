@@ -228,9 +228,9 @@ def render_timeline_bar(entries, status, asof):
     for p, c, label, show_label in dots:
         dot_parts.append(f'<div class="tl-dot" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>')
         if show_label:
-            row = row + 1 if last_label_pct is not None and p - last_label_pct < 6 else 0
+            row = row + 1 if last_label_pct is not None and p - last_label_pct < 14 else 0
             last_label_pct = p
-            top = 16 + row * 13
+            top = 16 + row * 14
             dot_parts.append(f'<div class="tl-label" style="left:{p}%;top:{top}px">{html.escape(label)}</div>')
     dot_html = "".join(dot_parts)
 
