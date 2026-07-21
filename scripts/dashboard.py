@@ -437,7 +437,6 @@ def render_html(config, entries, status, asof, record_dir):
     }}
     .buttons {{ display: none; }}
     body {{ max-width: none; }}
-    .section {{ break-inside: avoid; }}
     .test-row, .log-row {{ break-inside: avoid; }}
   }}
 </style>
