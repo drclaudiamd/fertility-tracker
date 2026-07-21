@@ -1,4 +1,8 @@
-# Dr. Claudia
+<img src="assets/logo.png" alt="Claudia.md" width="200">
+
+# Claudia.md
+
+Claude skills for ovulation and pregnancy tracking.
 
 A fully local, private fertility & pregnancy tracker — a skill for [Claude
 Code](https://claude.com/claude-code). Log periods, symptoms, and test-strip
@@ -6,7 +10,7 @@ photos in a chat; get cycle status, fertile-window estimates, and a due date
 back. Nothing syncs anywhere. The only data that leaves your machine is a
 test-strip photo, sent to the model once for interpretation.
 
-Not a real doctor.
+✳ Not a real doctor.
 
 ## Install
 
