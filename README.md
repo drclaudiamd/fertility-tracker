@@ -14,15 +14,17 @@ test-strip photo, sent to the model once for interpretation.
 
 ## Install
 
-Copy this folder into `~/.claude/skills/fertility-tracker/`.
+```
+git clone https://github.com/drclaudiamd/fertility-tracker ~/.claude/skills/fertility-tracker
+```
 
 ## Key flow
 
 In practice, you don't need to think about commands much. Just drop in a
-photo of your test strip, say the date, and mention whatever else is going
-on — symptoms, activity, anything:
+photo of your test strip, say the date and time, and mention whatever else
+is going on — symptoms, activity, anything:
 
-> *"here's today's test, 4/12, also had some cramping and felt pretty tired"*
+> *"here's today's test, 4/12 around 8am, also had some cramping and felt pretty tired"*
 
 That's it. It reads the strip, gives you a result and confidence, checks with
 you before logging anything ambiguous, and appends the test **and** the

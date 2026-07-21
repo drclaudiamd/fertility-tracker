@@ -44,31 +44,31 @@
   .banner { border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }
   .banner.positive { background: var(--pos-bg); color: var(--pos-ink); }
   .banner.neutral { background: var(--neu-bg); color: var(--neu-ink); }
-  .tl-track { position: relative; height: 30px; margin: 56px 10px 66px; }
-  .tl-ticks { position: absolute; top: calc(50% + 50px); left: 0; right: 0; height: 14px; }
+  .tl-track { position: relative; height: 3px; margin: 76px 10px 40px; }
+  .tl-bracket {
+    position: absolute; top: -46px; height: 2px; border-radius: 1px;
+    background: #3d6f99;
+  }
+  .tl-bracket-label {
+    position: absolute; top: -60px; transform: translateX(-50%); font-size: 0.7rem;
+    font-weight: 600; color: #3d6f99; white-space: nowrap;
+  }
+  .tl-ticks { position: absolute; top: -26px; left: 0; right: 0; height: 14px; }
   .tl-tick {
     position: absolute; transform: translateX(-50%); font-size: 0.65rem;
     color: var(--muted); opacity: 0.7; white-space: nowrap;
   }
   .tl-line { position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); border-radius: 2px; transform: translateY(-50%); }
   .tl-segment { position: absolute; top: 50%; height: 7px; border-radius: 4px; transform: translateY(-50%); }
-  .tl-stem { position: absolute; width: 1px; background: var(--border); }
-  .tl-stem-above { top: -22px; height: 22px; }
-  .tl-stem-below { top: 50%; height: 22px; }
   .tl-dot {
-    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%;
     transform: translate(-50%, -50%); border: 2px solid var(--card-bg);
   }
-  .tl-dot-above { top: -22px; }
-  .tl-dot-below { top: calc(50% + 22px); }
-  .tl-dot-plain { top: 50%; width: 7px; height: 7px; }
   .tl-label {
-    position: absolute; transform: translateX(-50%); font-size: 0.65rem;
+    position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.65rem;
     color: var(--muted); white-space: nowrap; text-align: center;
   }
-  .tl-label-above { top: -37px; }
-  .tl-label-below { top: calc(50% + 34px); }
-  .tl-today { position: absolute; top: -40px; bottom: -40px; width: 2px; background: var(--accent); }
+  .tl-today { position: absolute; top: -50px; bottom: -20px; width: 2px; background: var(--accent); }
   .tl-today span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
   .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }
   .legend-item { display: flex; align-items: center; gap: 5px; }
@@ -105,7 +105,7 @@
   <div class="topbar">
     <div>
       <h1>Dr. Claudia</h1>
-      <div class="subtitle">Private · local only · updated Apr 15, 2025 · mode: pregnancy · LMP Mar 2, 2025</div>
+      <div class="subtitle">Private · local only · updated Apr 15, 2027 · mode: pregnancy · LMP Mar 2, 2027</div>
     </div>
     <div class="buttons">
       <button class="pill-btn" onclick="toggleTheme()">◐ theme</button>
@@ -123,15 +123,15 @@
     </div>
     <div class="card">
       <div class="card-label">Estimated due date</div>
-      <div class="card-value">Dec 7, 2025</div>
+      <div class="card-value">Dec 7, 2027</div>
       
     </div>
     <div class="card">
       <div class="card-label">Last test</div>
-      <div class="card-value">hCG · POSITIVE</div>
+      <div class="card-value">hCG · POSITIVE (faint)</div>
       <div class="card-sub">Mar 29</div>
     </div></div>
-    <div class="banner positive"><strong>Pregnancy confirmed.</strong> Positive hCG on Mar 29, 2025. Estimated ovulation ~Feb 13, 2025. Due date is a Naegele estimate from LMP — confirm with a clinician.</div>
+    <div class="banner positive"><strong>Pregnancy confirmed.</strong> Estimated ovulation ~Feb 13, 2027. Due date is a Naegele estimate from LMP — confirm with a clinician.</div>
   </div>
 
   
@@ -139,12 +139,15 @@
       <h2 class="section-title">Cycle Timeline</h2>
       <div class="tl-track">
         <div class="tl-ticks"><div class="tl-tick" style="left:0.0%">d1</div><div class="tl-tick" style="left:6.86%">d8</div><div class="tl-tick" style="left:13.73%">d15</div><div class="tl-tick" style="left:20.59%">d22</div><div class="tl-tick" style="left:27.45%">d29</div><div class="tl-tick" style="left:34.31%">d36</div><div class="tl-tick" style="left:41.18%">d43</div><div class="tl-tick" style="left:48.04%">d50</div><div class="tl-tick" style="left:54.9%">d57</div><div class="tl-tick" style="left:61.76%">d64</div><div class="tl-tick" style="left:68.63%">d71</div><div class="tl-tick" style="left:75.49%">d78</div><div class="tl-tick" style="left:82.35%">d85</div><div class="tl-tick" style="left:89.22%">d92</div><div class="tl-tick" style="left:96.08%">d99</div></div>
+        
+        <div class="tl-bracket" style="left:40.2%;width:1%"></div>
+        <div class="tl-bracket-label" style="left:40.69%">ovulation</div>
         <div class="tl-line"></div>
         <div class="tl-segment" style="left:0.0%;width:3.92%;background:#c0335a" title="period"></div><div class="tl-segment" style="left:27.45%;width:3.9200000000000017%;background:#c0335a" title="period"></div><div class="tl-segment" style="left:56.86%;width:3.9200000000000017%;background:#c0335a" title="period"></div>
-        <div class="tl-stem tl-stem-above" style="left:10.78%"></div><div class="tl-dot tl-dot-above" style="left:10.78%;background:#e59a6a" title="spotting"></div><div class="tl-label tl-label-above" style="left:10.78%">spotting</div><div class="tl-dot tl-dot-plain" style="left:11.76%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot tl-dot-plain" style="left:12.75%;background:#9a9a9a" title="LH negative"></div><div class="tl-stem tl-stem-below" style="left:13.73%"></div><div class="tl-dot tl-dot-below" style="left:13.73%;background:#3a9b5c" title="LH surge"></div><div class="tl-label tl-label-below" style="left:13.73%">LH surge</div><div class="tl-stem tl-stem-above" style="left:40.2%"></div><div class="tl-dot tl-dot-above" style="left:40.2%;background:#3a9b5c" title="LH surge"></div><div class="tl-label tl-label-above" style="left:40.2%">LH surge</div><div class="tl-stem tl-stem-below" style="left:40.2%"></div><div class="tl-dot tl-dot-below" style="left:40.2%;background:#7a6b73" title="note"></div><div class="tl-label tl-label-below" style="left:40.2%">note</div><div class="tl-stem tl-stem-above" style="left:83.33%"></div><div class="tl-dot tl-dot-above" style="left:83.33%;background:#7a6b73" title="note"></div><div class="tl-label tl-label-above" style="left:83.33%">note</div>
+        <div class="tl-dot" style="left:10.78%;background:#e59a6a" title="spotting"></div><div class="tl-label" style="left:10.78%;top:16px">spotting</div><div class="tl-dot" style="left:11.76%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot" style="left:11.76%;background:#4a4a4a" title="intercourse"></div><div class="tl-label" style="left:11.76%;top:29px">intercourse</div><div class="tl-dot" style="left:12.75%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot" style="left:13.73%;background:#3a9b5c" title="LH positive"></div><div class="tl-dot" style="left:13.73%;background:#4a4a4a" title="intercourse"></div><div class="tl-label" style="left:13.73%;top:42px">intercourse</div><div class="tl-dot" style="left:40.2%;background:#3a9b5c" title="LH positive"></div><div class="tl-dot" style="left:40.2%;background:#4a4a4a" title="intercourse"></div><div class="tl-label" style="left:40.2%;top:16px">intercourse</div><div class="tl-dot" style="left:40.2%;background:#3d6f99" title="ovulation (est.)"></div><div class="tl-dot" style="left:83.33%;background:#7a6b73" title="note"></div><div class="tl-label" style="left:83.33%;top:16px">note</div>
         <div class="tl-today" style="left:100.0%"><span>today</span></div>
       </div>
-      <div class="legend"><span class="legend-item"><span class="legend-dot" style="background:#c0335a"></span>period</span><span class="legend-item"><span class="legend-dot" style="background:#e59a6a"></span>spotting</span><span class="legend-item"><span class="legend-dot" style="background:#3a9b5c"></span>LH positive</span><span class="legend-item"><span class="legend-dot" style="background:#9a9a9a"></span>LH negative</span><span class="legend-item"><span class="legend-dot" style="background:#7a6b73"></span>note</span></div>
+      <div class="legend"><span class="legend-item"><span class="legend-dot" style="background:#c0335a"></span>period</span><span class="legend-item"><span class="legend-dot" style="background:#e59a6a"></span>spotting</span><span class="legend-item"><span class="legend-dot" style="background:#3a9b5c"></span>LH positive</span><span class="legend-item"><span class="legend-dot" style="background:#9a9a9a"></span>LH negative</span><span class="legend-item"><span class="legend-dot" style="background:#3d6f99"></span>ovulation (est.)</span><span class="legend-item"><span class="legend-dot" style="background:#4a4a4a"></span>intercourse</span><span class="legend-item"><span class="legend-dot" style="background:#7a6b73"></span>note</span></div>
     </div>
   
     <div class="section">
@@ -152,19 +155,19 @@
       
         <div class="test-row">
           <div class="test-date">Mar 29</div>
-          <div class="test-badge badge-positive">POSITIVE</div>
+          <div class="test-badge badge-neutral">POSITIVE (faint)</div>
           <div class="test-body">
             <div class="test-title">hCG</div>
-            <div class="test-reasoning">test line clearly darker than the 03-27 strip → POSITIVE, progressing. confidence: high</div>
-            
+            <div class="test-reasoning">very faint possible line next to a valid control — could be lighting on the</div>
+            <img class="thumb" src="photos/hcg-line-test.jpg" alt="test strip photo">
           </div>
         </div>
         <div class="test-row">
           <div class="test-date">Mar 27</div>
-          <div class="test-badge badge-positive">POSITIVE</div>
+          <div class="test-badge badge-negative">NEGATIVE</div>
           <div class="test-body">
             <div class="test-title">hCG</div>
-            <div class="test-reasoning">very faint test line next to valid control → POSITIVE (faint). confidence: medium</div>
+            <div class="test-reasoning">single control line only; no test line. confidence: high. Likely too early to</div>
             
           </div>
         </div>
@@ -174,7 +177,7 @@
           <div class="test-body">
             <div class="test-title">LH</div>
             <div class="test-reasoning">test line darker than control → POSITIVE (surge). confidence: high</div>
-            
+            <img class="thumb" src="photos/lh-strips-comparison.jpg" alt="test strip photo">
           </div>
         </div>
         <div class="test-row">
@@ -192,7 +195,7 @@
           <div class="test-body">
             <div class="test-title">LH</div>
             <div class="test-reasoning">test line close to control, slightly fainter → NEGATIVE. confidence: medium</div>
-            
+            <img class="thumb" src="photos/lh-digital-strip.jpg" alt="test strip photo">
           </div>
         </div>
         <div class="test-row">
@@ -201,7 +204,7 @@
           <div class="test-body">
             <div class="test-title">LH</div>
             <div class="test-reasoning">test line fainter than control → NEGATIVE. confidence: high</div>
-            
+            <img class="thumb" src="photos/lh-strips-comparison.jpg" alt="test strip photo">
           </div>
         </div>
     </div>
@@ -219,11 +222,11 @@
         </div>
         <div class="log-row">
           <div class="log-date">Mar 29</div>
-          <div class="log-summary">hCG POSITIVE; Switched to pregnancy mode. LMP set to 2025-03-02.</div>
+          <div class="log-summary">hCG POSITIVE (faint); Switched to pregnancy mode. LMP set to 2027-03-02.</div>
         </div>
         <div class="log-row">
           <div class="log-date">Mar 27</div>
-          <div class="log-summary">hCG POSITIVE</div>
+          <div class="log-summary">hCG NEGATIVE</div>
         </div>
         <div class="log-row">
           <div class="log-date">Mar 19</div>
@@ -235,7 +238,7 @@
         </div>
         <div class="log-row">
           <div class="log-date">Feb 13</div>
-          <div class="log-summary">LH POSITIVE; Peak day felt earlier than last cycle — day 13 vs day 17.</div>
+          <div class="log-summary">LH POSITIVE; Intercourse. Peak day felt earlier than last cycle — day 13 vs day 17.</div>
         </div>
         <div class="log-row">
           <div class="log-date">Feb 11</div>
@@ -247,7 +250,7 @@
         </div>
         <div class="log-row">
           <div class="log-date">Jan 17</div>
-          <div class="log-summary">LH POSITIVE; mild cramps, slight breast tenderness</div>
+          <div class="log-summary">LH POSITIVE; mild cramps, slight breast tenderness; Intercourse — well-timed with today&#x27;s surge.</div>
         </div>
         <div class="log-row">
           <div class="log-date">Jan 16</div>
@@ -255,7 +258,7 @@
         </div>
         <div class="log-row">
           <div class="log-date">Jan 15</div>
-          <div class="log-summary">LH NEGATIVE</div>
+          <div class="log-summary">LH NEGATIVE; Intercourse.</div>
         </div>
         <div class="log-row">
           <div class="log-date">Jan 14</div>

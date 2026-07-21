@@ -27,6 +27,8 @@ EVENT_COLORS = {
     "LH-positive": "#3a9b5c",
     "LH-negative": "#9a9a9a",
     "note": "#7a6b73",
+    "intercourse": "#4a4a4a",
+    "ovulation-est": "#3d6f99",
 }
 
 
@@ -190,11 +192,16 @@ def render_timeline_bar(entries, status, asof):
             dots.append((pct(e["date"]), EVENT_COLORS["spotting"], "spotting", True))
         elif e["type"] == "test" and e.get("subtype") == "LH":
             if e.get("confirmed") == "POSITIVE":
-                dots.append((pct(e["date"]), EVENT_COLORS["LH-positive"], "LH surge", True))
+                dots.append((pct(e["date"]), EVENT_COLORS["LH-positive"], "LH positive", False))
             else:
                 dots.append((pct(e["date"]), EVENT_COLORS["LH-negative"], "LH negative", False))
+        elif e["type"] == "note" and "intercourse" in e.get("notes", "").lower():
+            dots.append((pct(e["date"]), EVENT_COLORS["intercourse"], "intercourse", True))
         elif e["type"] == "note":
             dots.append((pct(e["date"]), EVENT_COLORS["note"], "note", True))
+
+    if status.get("ovulation_est"):
+        dots.append((pct(status["ovulation_est"]), EVENT_COLORS["ovulation-est"], "ovulation (est.)", False))
 
     seg_html = "".join(
         f'<div class="tl-segment" style="left:{a}%;width:{max(b - a, 0.6)}%;background:{c}" title="{html.escape(label)}"></div>'
@@ -206,27 +213,32 @@ def render_timeline_bar(entries, status, asof):
         for day in range(0, span + 1, 7)
     )
 
+    bracket_html = ""
+    if status.get("fertile_window"):
+        blo, bhi = status["fertile_window"]
+        a, b = pct(blo), pct(bhi)
+        bracket_html = f"""
+        <div class="tl-bracket" style="left:{a}%;width:{max(b - a, 1)}%"></div>
+        <div class="tl-bracket-label" style="left:{(a + b) / 2}%">ovulation</div>"""
+
     dots.sort(key=lambda d: d[0])
     dot_parts = []
-    label_i = 0
+    last_label_pct = None
+    row = 0
     for p, c, label, show_label in dots:
-        if not show_label:
-            dot_parts.append(f'<div class="tl-dot tl-dot-plain" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>')
-            continue
-        above = label_i % 2 == 0
-        label_i += 1
-        row_cls = "tl-dot-above" if above else "tl-dot-below"
-        stem_cls = "tl-stem-above" if above else "tl-stem-below"
-        label_cls = "tl-label-above" if above else "tl-label-below"
-        dot_parts.append(f'<div class="tl-stem {stem_cls}" style="left:{p}%"></div>')
-        dot_parts.append(f'<div class="tl-dot {row_cls}" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>')
-        dot_parts.append(f'<div class="tl-label {label_cls}" style="left:{p}%">{html.escape(label)}</div>')
+        dot_parts.append(f'<div class="tl-dot" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>')
+        if show_label:
+            row = row + 1 if last_label_pct is not None and p - last_label_pct < 6 else 0
+            last_label_pct = p
+            top = 16 + row * 13
+            dot_parts.append(f'<div class="tl-label" style="left:{p}%;top:{top}px">{html.escape(label)}</div>')
     dot_html = "".join(dot_parts)
 
     today_pct = pct(asof)
     legend_items = [
         ("period", EVENT_COLORS["period"]), ("spotting", EVENT_COLORS["spotting"]),
         ("LH positive", EVENT_COLORS["LH-positive"]), ("LH negative", EVENT_COLORS["LH-negative"]),
+        ("ovulation (est.)", EVENT_COLORS["ovulation-est"]), ("intercourse", EVENT_COLORS["intercourse"]),
         ("note", EVENT_COLORS["note"]),
     ]
     legend_html = "".join(
@@ -239,6 +251,7 @@ def render_timeline_bar(entries, status, asof):
       <h2 class="section-title">Cycle Timeline</h2>
       <div class="tl-track">
         <div class="tl-ticks">{tick_html}</div>
+        {bracket_html}
         <div class="tl-line"></div>
         {seg_html}
         {dot_html}
@@ -372,31 +385,31 @@ def render_html(config, entries, status, asof, record_dir):
   .banner {{ border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }}
   .banner.positive {{ background: var(--pos-bg); color: var(--pos-ink); }}
   .banner.neutral {{ background: var(--neu-bg); color: var(--neu-ink); }}
-  .tl-track {{ position: relative; height: 30px; margin: 56px 10px 66px; }}
-  .tl-ticks {{ position: absolute; top: calc(50% + 50px); left: 0; right: 0; height: 14px; }}
+  .tl-track {{ position: relative; height: 3px; margin: 76px 10px 40px; }}
+  .tl-bracket {{
+    position: absolute; top: -46px; height: 2px; border-radius: 1px;
+    background: {EVENT_COLORS["ovulation-est"]};
+  }}
+  .tl-bracket-label {{
+    position: absolute; top: -60px; transform: translateX(-50%); font-size: 0.7rem;
+    font-weight: 600; color: {EVENT_COLORS["ovulation-est"]}; white-space: nowrap;
+  }}
+  .tl-ticks {{ position: absolute; top: -26px; left: 0; right: 0; height: 14px; }}
   .tl-tick {{
     position: absolute; transform: translateX(-50%); font-size: 0.65rem;
     color: var(--muted); opacity: 0.7; white-space: nowrap;
   }}
   .tl-line {{ position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); border-radius: 2px; transform: translateY(-50%); }}
   .tl-segment {{ position: absolute; top: 50%; height: 7px; border-radius: 4px; transform: translateY(-50%); }}
-  .tl-stem {{ position: absolute; width: 1px; background: var(--border); }}
-  .tl-stem-above {{ top: -22px; height: 22px; }}
-  .tl-stem-below {{ top: 50%; height: 22px; }}
   .tl-dot {{
-    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%;
     transform: translate(-50%, -50%); border: 2px solid var(--card-bg);
   }}
-  .tl-dot-above {{ top: -22px; }}
-  .tl-dot-below {{ top: calc(50% + 22px); }}
-  .tl-dot-plain {{ top: 50%; width: 7px; height: 7px; }}
   .tl-label {{
-    position: absolute; transform: translateX(-50%); font-size: 0.65rem;
+    position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.65rem;
     color: var(--muted); white-space: nowrap; text-align: center;
   }}
-  .tl-label-above {{ top: -37px; }}
-  .tl-label-below {{ top: calc(50% + 34px); }}
-  .tl-today {{ position: absolute; top: -40px; bottom: -40px; width: 2px; background: var(--accent); }}
+  .tl-today {{ position: absolute; top: -50px; bottom: -20px; width: 2px; background: var(--accent); }}
   .tl-today span {{ position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }}
   .legend {{ display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }}
   .legend-item {{ display: flex; align-items: center; gap: 5px; }}
