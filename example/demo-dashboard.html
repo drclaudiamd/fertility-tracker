@@ -6,18 +6,13 @@
 <style>
   :root {
     --bg: #f4f1ef; --card-bg: #ffffff; --ink: #24202a; --muted: #756e78;
-    --accent: #b3597a; --border: #eae5e8;
+    --accent: #c1694a; --border: #eae5e8;
     --pos-bg: #e6f4ea; --pos-ink: #1e7a3d; --neu-bg: #f1eef0; --neu-ink: #756e78;
   }
   [data-theme="dark"] {
     --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
+    --accent: #d98363;
     --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
-      --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
-    }
   }
   * { box-sizing: border-box; }
   body {
@@ -49,7 +44,12 @@
   .banner { border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }
   .banner.positive { background: var(--pos-bg); color: var(--pos-ink); }
   .banner.neutral { background: var(--neu-bg); color: var(--neu-ink); }
-  .tl-track { position: relative; height: 30px; margin: 40px 10px 34px; }
+  .tl-track { position: relative; height: 30px; margin: 56px 10px 66px; }
+  .tl-ticks { position: absolute; top: calc(50% + 50px); left: 0; right: 0; height: 14px; }
+  .tl-tick {
+    position: absolute; transform: translateX(-50%); font-size: 0.65rem;
+    color: var(--muted); opacity: 0.7; white-space: nowrap;
+  }
   .tl-line { position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); border-radius: 2px; transform: translateY(-50%); }
   .tl-segment { position: absolute; top: 50%; height: 7px; border-radius: 4px; transform: translateY(-50%); }
   .tl-stem { position: absolute; width: 1px; background: var(--border); }
@@ -61,8 +61,15 @@
   }
   .tl-dot-above { top: -22px; }
   .tl-dot-below { top: calc(50% + 22px); }
-  .tl-today { position: absolute; top: -30px; bottom: -30px; width: 2px; background: var(--accent); }
-  .tl-today span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .tl-dot-plain { top: 50%; width: 7px; height: 7px; }
+  .tl-label {
+    position: absolute; transform: translateX(-50%); font-size: 0.65rem;
+    color: var(--muted); white-space: nowrap; text-align: center;
+  }
+  .tl-label-above { top: -37px; }
+  .tl-label-below { top: calc(50% + 34px); }
+  .tl-today { position: absolute; top: -40px; bottom: -40px; width: 2px; background: var(--accent); }
+  .tl-today span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
   .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }
   .legend-item { display: flex; align-items: center; gap: 5px; }
   .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -80,7 +87,18 @@
   .log-row:last-child { border-bottom: none; }
   .log-date { width: 60px; flex-shrink: 0; color: var(--muted); }
   .footer-note { font-size: 0.75rem; color: var(--muted); line-height: 1.5; margin-top: 24px; }
-  @media print { .buttons { display: none; } body { max-width: none; } }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media print {
+    :root, [data-theme="dark"] {
+      --bg: #f4f1ef; --card-bg: #ffffff; --ink: #24202a; --muted: #756e78;
+      --accent: #c1694a; --border: #eae5e8;
+      --pos-bg: #e6f4ea; --pos-ink: #1e7a3d; --neu-bg: #f1eef0; --neu-ink: #756e78;
+    }
+    .buttons { display: none; }
+    body { max-width: none; }
+    .section { break-inside: avoid; }
+    .test-row, .log-row { break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -91,7 +109,7 @@
     </div>
     <div class="buttons">
       <button class="pill-btn" onclick="toggleTheme()">◐ theme</button>
-      <button class="pill-btn primary" onclick="window.print()">⬇ Download PDF</button>
+      <button class="pill-btn primary" onclick="window.print()" title="Opens the print dialog — choose Save as PDF">⬇ Print / Save as PDF</button>
     </div>
   </div>
 
@@ -120,9 +138,10 @@
     <div class="section">
       <h2 class="section-title">Cycle Timeline</h2>
       <div class="tl-track">
+        <div class="tl-ticks"><div class="tl-tick" style="left:0.0%">d1</div><div class="tl-tick" style="left:6.86%">d8</div><div class="tl-tick" style="left:13.73%">d15</div><div class="tl-tick" style="left:20.59%">d22</div><div class="tl-tick" style="left:27.45%">d29</div><div class="tl-tick" style="left:34.31%">d36</div><div class="tl-tick" style="left:41.18%">d43</div><div class="tl-tick" style="left:48.04%">d50</div><div class="tl-tick" style="left:54.9%">d57</div><div class="tl-tick" style="left:61.76%">d64</div><div class="tl-tick" style="left:68.63%">d71</div><div class="tl-tick" style="left:75.49%">d78</div><div class="tl-tick" style="left:82.35%">d85</div><div class="tl-tick" style="left:89.22%">d92</div><div class="tl-tick" style="left:96.08%">d99</div></div>
         <div class="tl-line"></div>
         <div class="tl-segment" style="left:0.0%;width:3.92%;background:#c0335a" title="period"></div><div class="tl-segment" style="left:27.45%;width:3.9200000000000017%;background:#c0335a" title="period"></div><div class="tl-segment" style="left:56.86%;width:3.9200000000000017%;background:#c0335a" title="period"></div>
-        <div class="tl-stem tl-stem-above" style="left:10.78%"></div><div class="tl-dot tl-dot-above" style="left:10.78%;background:#e59a6a" title="spotting"></div><div class="tl-stem tl-stem-below" style="left:11.76%"></div><div class="tl-dot tl-dot-below" style="left:11.76%;background:#9a9a9a" title="LH negative"></div><div class="tl-stem tl-stem-above" style="left:12.75%"></div><div class="tl-dot tl-dot-above" style="left:12.75%;background:#9a9a9a" title="LH negative"></div><div class="tl-stem tl-stem-below" style="left:13.73%"></div><div class="tl-dot tl-dot-below" style="left:13.73%;background:#3a9b5c" title="LH positive"></div><div class="tl-stem tl-stem-above" style="left:40.2%"></div><div class="tl-dot tl-dot-above" style="left:40.2%;background:#3a9b5c" title="LH positive"></div><div class="tl-stem tl-stem-below" style="left:40.2%"></div><div class="tl-dot tl-dot-below" style="left:40.2%;background:#7a6b73" title="note"></div><div class="tl-stem tl-stem-above" style="left:83.33%"></div><div class="tl-dot tl-dot-above" style="left:83.33%;background:#7a6b73" title="note"></div>
+        <div class="tl-stem tl-stem-above" style="left:10.78%"></div><div class="tl-dot tl-dot-above" style="left:10.78%;background:#e59a6a" title="spotting"></div><div class="tl-label tl-label-above" style="left:10.78%">spotting</div><div class="tl-dot tl-dot-plain" style="left:11.76%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot tl-dot-plain" style="left:12.75%;background:#9a9a9a" title="LH negative"></div><div class="tl-stem tl-stem-below" style="left:13.73%"></div><div class="tl-dot tl-dot-below" style="left:13.73%;background:#3a9b5c" title="LH surge"></div><div class="tl-label tl-label-below" style="left:13.73%">LH surge</div><div class="tl-stem tl-stem-above" style="left:40.2%"></div><div class="tl-dot tl-dot-above" style="left:40.2%;background:#3a9b5c" title="LH surge"></div><div class="tl-label tl-label-above" style="left:40.2%">LH surge</div><div class="tl-stem tl-stem-below" style="left:40.2%"></div><div class="tl-dot tl-dot-below" style="left:40.2%;background:#7a6b73" title="note"></div><div class="tl-label tl-label-below" style="left:40.2%">note</div><div class="tl-stem tl-stem-above" style="left:83.33%"></div><div class="tl-dot tl-dot-above" style="left:83.33%;background:#7a6b73" title="note"></div><div class="tl-label tl-label-above" style="left:83.33%">note</div>
         <div class="tl-today" style="left:100.0%"><span>today</span></div>
       </div>
       <div class="legend"><span class="legend-item"><span class="legend-dot" style="background:#c0335a"></span>period</span><span class="legend-item"><span class="legend-dot" style="background:#e59a6a"></span>spotting</span><span class="legend-item"><span class="legend-dot" style="background:#3a9b5c"></span>LH positive</span><span class="legend-item"><span class="legend-dot" style="background:#9a9a9a"></span>LH negative</span><span class="legend-item"><span class="legend-dot" style="background:#7a6b73"></span>note</span></div>
@@ -258,8 +277,7 @@
   <script>
     function toggleTheme() {
       const root = document.documentElement;
-      const current = root.getAttribute('data-theme') ||
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const current = root.getAttribute('data-theme') || 'light';
       const next = current === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       localStorage.setItem('dr-claudia-theme', next);

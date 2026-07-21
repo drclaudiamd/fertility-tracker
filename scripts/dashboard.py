@@ -187,26 +187,40 @@ def render_timeline_bar(entries, status, asof):
             end = parse_date(e["end"]) if e.get("end") and re.match(r"\d{4}-\d{2}-\d{2}", e["end"]) else start
             segments.append((pct(start), pct(end), EVENT_COLORS["period"], "period"))
         elif e["type"] == "symptom" and "spotting" in e.get("items", "").lower():
-            dots.append((pct(e["date"]), EVENT_COLORS["spotting"], "spotting"))
+            dots.append((pct(e["date"]), EVENT_COLORS["spotting"], "spotting", True))
         elif e["type"] == "test" and e.get("subtype") == "LH":
-            key = "LH-positive" if e.get("confirmed") == "POSITIVE" else "LH-negative"
-            dots.append((pct(e["date"]), EVENT_COLORS[key], f'LH {e.get("confirmed", "?").lower()}'))
+            if e.get("confirmed") == "POSITIVE":
+                dots.append((pct(e["date"]), EVENT_COLORS["LH-positive"], "LH surge", True))
+            else:
+                dots.append((pct(e["date"]), EVENT_COLORS["LH-negative"], "LH negative", False))
         elif e["type"] == "note":
-            dots.append((pct(e["date"]), EVENT_COLORS["note"], "note"))
+            dots.append((pct(e["date"]), EVENT_COLORS["note"], "note", True))
 
     seg_html = "".join(
         f'<div class="tl-segment" style="left:{a}%;width:{max(b - a, 0.6)}%;background:{c}" title="{html.escape(label)}"></div>'
         for a, b, c, label in segments
     )
 
+    tick_html = "".join(
+        f'<div class="tl-tick" style="left:{round(day / span * 100, 2)}%">d{day + 1}</div>'
+        for day in range(0, span + 1, 7)
+    )
+
     dots.sort(key=lambda d: d[0])
     dot_parts = []
-    for i, (p, c, label) in enumerate(dots):
-        above = i % 2 == 0
+    label_i = 0
+    for p, c, label, show_label in dots:
+        if not show_label:
+            dot_parts.append(f'<div class="tl-dot tl-dot-plain" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>')
+            continue
+        above = label_i % 2 == 0
+        label_i += 1
         row_cls = "tl-dot-above" if above else "tl-dot-below"
         stem_cls = "tl-stem-above" if above else "tl-stem-below"
+        label_cls = "tl-label-above" if above else "tl-label-below"
         dot_parts.append(f'<div class="tl-stem {stem_cls}" style="left:{p}%"></div>')
         dot_parts.append(f'<div class="tl-dot {row_cls}" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>')
+        dot_parts.append(f'<div class="tl-label {label_cls}" style="left:{p}%">{html.escape(label)}</div>')
     dot_html = "".join(dot_parts)
 
     today_pct = pct(asof)
@@ -224,6 +238,7 @@ def render_timeline_bar(entries, status, asof):
     <div class="section">
       <h2 class="section-title">Cycle Timeline</h2>
       <div class="tl-track">
+        <div class="tl-ticks">{tick_html}</div>
         <div class="tl-line"></div>
         {seg_html}
         {dot_html}
@@ -319,18 +334,13 @@ def render_html(config, entries, status, asof, record_dir):
 <style>
   :root {{
     --bg: #f4f1ef; --card-bg: #ffffff; --ink: #24202a; --muted: #756e78;
-    --accent: #b3597a; --border: #eae5e8;
+    --accent: #c1694a; --border: #eae5e8;
     --pos-bg: #e6f4ea; --pos-ink: #1e7a3d; --neu-bg: #f1eef0; --neu-ink: #756e78;
   }}
   [data-theme="dark"] {{
     --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
+    --accent: #d98363;
     --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
-  }}
-  @media (prefers-color-scheme: dark) {{
-    :root:not([data-theme="light"]) {{
-      --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
-      --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
-    }}
   }}
   * {{ box-sizing: border-box; }}
   body {{
@@ -362,7 +372,12 @@ def render_html(config, entries, status, asof, record_dir):
   .banner {{ border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }}
   .banner.positive {{ background: var(--pos-bg); color: var(--pos-ink); }}
   .banner.neutral {{ background: var(--neu-bg); color: var(--neu-ink); }}
-  .tl-track {{ position: relative; height: 30px; margin: 40px 10px 34px; }}
+  .tl-track {{ position: relative; height: 30px; margin: 56px 10px 66px; }}
+  .tl-ticks {{ position: absolute; top: calc(50% + 50px); left: 0; right: 0; height: 14px; }}
+  .tl-tick {{
+    position: absolute; transform: translateX(-50%); font-size: 0.65rem;
+    color: var(--muted); opacity: 0.7; white-space: nowrap;
+  }}
   .tl-line {{ position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); border-radius: 2px; transform: translateY(-50%); }}
   .tl-segment {{ position: absolute; top: 50%; height: 7px; border-radius: 4px; transform: translateY(-50%); }}
   .tl-stem {{ position: absolute; width: 1px; background: var(--border); }}
@@ -374,8 +389,15 @@ def render_html(config, entries, status, asof, record_dir):
   }}
   .tl-dot-above {{ top: -22px; }}
   .tl-dot-below {{ top: calc(50% + 22px); }}
-  .tl-today {{ position: absolute; top: -30px; bottom: -30px; width: 2px; background: var(--accent); }}
-  .tl-today span {{ position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }}
+  .tl-dot-plain {{ top: 50%; width: 7px; height: 7px; }}
+  .tl-label {{
+    position: absolute; transform: translateX(-50%); font-size: 0.65rem;
+    color: var(--muted); white-space: nowrap; text-align: center;
+  }}
+  .tl-label-above {{ top: -37px; }}
+  .tl-label-below {{ top: calc(50% + 34px); }}
+  .tl-today {{ position: absolute; top: -40px; bottom: -40px; width: 2px; background: var(--accent); }}
+  .tl-today span {{ position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }}
   .legend {{ display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }}
   .legend-item {{ display: flex; align-items: center; gap: 5px; }}
   .legend-dot {{ width: 8px; height: 8px; border-radius: 50%; display: inline-block; }}
@@ -393,7 +415,18 @@ def render_html(config, entries, status, asof, record_dir):
   .log-row:last-child {{ border-bottom: none; }}
   .log-date {{ width: 60px; flex-shrink: 0; color: var(--muted); }}
   .footer-note {{ font-size: 0.75rem; color: var(--muted); line-height: 1.5; margin-top: 24px; }}
-  @media print {{ .buttons {{ display: none; }} body {{ max-width: none; }} }}
+  * {{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+  @media print {{
+    :root, [data-theme="dark"] {{
+      --bg: #f4f1ef; --card-bg: #ffffff; --ink: #24202a; --muted: #756e78;
+      --accent: #c1694a; --border: #eae5e8;
+      --pos-bg: #e6f4ea; --pos-ink: #1e7a3d; --neu-bg: #f1eef0; --neu-ink: #756e78;
+    }}
+    .buttons {{ display: none; }}
+    body {{ max-width: none; }}
+    .section {{ break-inside: avoid; }}
+    .test-row, .log-row {{ break-inside: avoid; }}
+  }}
 </style>
 </head>
 <body>
@@ -404,7 +437,7 @@ def render_html(config, entries, status, asof, record_dir):
     </div>
     <div class="buttons">
       <button class="pill-btn" onclick="toggleTheme()">◐ theme</button>
-      <button class="pill-btn primary" onclick="window.print()">⬇ Download PDF</button>
+      <button class="pill-btn primary" onclick="window.print()" title="Opens the print dialog — choose Save as PDF">⬇ Print / Save as PDF</button>
     </div>
   </div>
 
@@ -428,8 +461,7 @@ def render_html(config, entries, status, asof, record_dir):
   <script>
     function toggleTheme() {{
       const root = document.documentElement;
-      const current = root.getAttribute('data-theme') ||
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const current = root.getAttribute('data-theme') || 'light';
       const next = current === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       localStorage.setItem('dr-claudia-theme', next);
