@@ -5,42 +5,92 @@
 <title>Dr. Claudia — Dashboard</title>
 <style>
   :root {
-    --bg: #faf7f5; --card-bg: #ffffff; --ink: #2a1f2b; --muted: #7a6b73;
-    --accent: #b3597a; --border: #ece2e6;
+    --bg: #f4f1ef; --card-bg: #ffffff; --ink: #24202a; --muted: #756e78;
+    --accent: #b3597a; --border: #eae5e8;
+    --pos-bg: #e6f4ea; --pos-ink: #1e7a3d; --neu-bg: #f1eef0; --neu-ink: #756e78;
+  }
+  [data-theme="dark"] {
+    --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
+    --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33; }
+    :root:not([data-theme="light"]) {
+      --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
+      --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
+    }
   }
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: var(--bg); color: var(--ink);
-    max-width: 720px; margin: 0 auto; padding: 32px 20px 80px;
+    max-width: 760px; margin: 0 auto; padding: 32px 20px 80px;
   }
-  h1 { font-size: 1.4rem; margin-bottom: 4px; }
-  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 32px; }
-  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-  .card-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-  .card-value { font-size: 1.3rem; font-weight: 600; margin-top: 4px; }
-  .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
-  .entry { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .entry-date { width: 100px; flex-shrink: 0; color: var(--muted); font-size: 0.85rem; }
-  .entry-tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--border); margin-right: 8px; }
-  .field { font-size: 0.85rem; color: var(--muted); margin-right: 10px; }
-  #save-pdf {
-    position: fixed; top: 20px; right: 20px; background: var(--accent); color: #fff;
-    border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.9rem;
-    cursor: pointer;
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; }
+  .buttons { display: flex; gap: 8px; }
+  .pill-btn {
+    background: var(--card-bg); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; cursor: pointer;
   }
-  @media print { #save-pdf { display: none; } body { max-width: none; } }
+  .pill-btn.primary { background: var(--accent); color: #fff; border: none; }
+  .section { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .section-title { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card { padding: 4px 0; }
+  .card-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .card-value { font-size: 1.35rem; font-weight: 600; margin-top: 4px; }
+  .card-value.accent { color: var(--pos-ink); }
+  .card-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .banner { border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }
+  .banner.positive { background: var(--pos-bg); color: var(--pos-ink); }
+  .banner.neutral { background: var(--neu-bg); color: var(--neu-ink); }
+  .tl-track { position: relative; height: 40px; margin: 20px 8px 8px; }
+  .tl-line { position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); transform: translateY(-50%); }
+  .tl-segment { position: absolute; top: 50%; height: 6px; border-radius: 3px; transform: translateY(-50%); }
+  .tl-dot { position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); }
+  .tl-today { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--accent); }
+  .tl-today span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .test-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .test-row:last-child { border-bottom: none; }
+  .test-date { width: 60px; flex-shrink: 0; font-size: 0.8rem; color: var(--muted); padding-top: 2px; }
+  .test-badge { flex-shrink: 0; height: fit-content; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .badge-positive { background: var(--pos-bg); color: var(--pos-ink); }
+  .badge-negative { background: var(--neu-bg); color: var(--neu-ink); }
+  .badge-neutral { background: var(--neu-bg); color: var(--neu-ink); }
+  .test-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 2px; }
+  .test-reasoning { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+  .thumb { margin-top: 8px; max-width: 90px; border-radius: 6px; display: block; }
+  .log-row { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .log-row:last-child { border-bottom: none; }
+  .log-date { width: 60px; flex-shrink: 0; color: var(--muted); }
+  .footer-note { font-size: 0.75rem; color: var(--muted); line-height: 1.5; margin-top: 24px; }
+  @media print { .buttons { display: none; } body { max-width: none; } }
 </style>
 </head>
 <body>
-  <button id="save-pdf" onclick="window.print()">Save as PDF</button>
-  <h1>Dr. Claudia</h1>
-  <div class="subtitle">As of Apr 15, 2025</div>
-  <div class="cards">
+  <div class="topbar">
+    <div>
+      <h1>Dr. Claudia</h1>
+      <div class="subtitle">Private · local only · updated Apr 15, 2025 · mode: pregnancy · LMP Mar 2, 2025</div>
+    </div>
+    <div class="buttons">
+      <button class="pill-btn" onclick="toggleTheme()">◐ theme</button>
+      <button class="pill-btn primary" onclick="window.print()">⬇ Download PDF</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Status</div>
+    <div class="cards">
+    <div class="card">
+      <div class="card-label">Status</div>
+      <div class="card-value accent">hCG+</div>
+      
+    </div>
     <div class="card">
       <div class="card-label">Gestational age</div>
       <div class="card-value">6w 2d</div>
@@ -49,149 +99,161 @@
     <div class="card">
       <div class="card-label">Estimated due date</div>
       <div class="card-value">Dec 7, 2025</div>
-      <div class="card-sub">Naegele estimate — confirm with a clinician</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Last test</div>
-      <div class="card-value">hCG · POSITIVE</div>
-      <div class="card-sub">Mar 29, 2025</div>
+      
     </div></div>
-  <h2 style="font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;">Timeline</h2>
+    <div class="banner positive"><strong>Pregnancy confirmed.</strong> Positive hCG on Mar 29, 2025. Estimated ovulation ~Feb 13, 2025. Due date is a Naegele estimate from LMP — confirm with a clinician.</div>
+  </div>
+
   
-    <div class="entry">
-      <div class="entry-date">Apr 10, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--symptom">symptom</span>
-        <span class="field"><b>items:</b> nausea, food aversion (coffee)</span>
+    <div class="section">
+      <h2 class="section-title">Cycle Timeline</h2>
+      <div class="tl-track">
+        <div class="tl-line"></div>
+        <div class="tl-segment" style="left:0.0%;width:3.92%;background:#c0335a" title="period"></div><div class="tl-segment" style="left:27.45%;width:3.9200000000000017%;background:#c0335a" title="period"></div><div class="tl-segment" style="left:56.86%;width:3.9200000000000017%;background:#c0335a" title="period"></div>
+        <div class="tl-dot" style="left:10.78%;background:#e59a6a" title="spotting"></div><div class="tl-dot" style="left:11.76%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot" style="left:12.75%;background:#9a9a9a" title="LH negative"></div><div class="tl-dot" style="left:13.73%;background:#3a9b5c" title="LH positive"></div><div class="tl-dot" style="left:40.2%;background:#3a9b5c" title="LH positive"></div><div class="tl-dot" style="left:40.2%;background:#7a6b73" title="note"></div><div class="tl-dot" style="left:83.33%;background:#7a6b73" title="note"></div>
+        <div class="tl-today" style="left:100.0%"><span>today</span></div>
       </div>
+      <div class="legend"><span class="legend-item"><span class="legend-dot" style="background:#c0335a"></span>period</span><span class="legend-item"><span class="legend-dot" style="background:#e59a6a"></span>spotting</span><span class="legend-item"><span class="legend-dot" style="background:#3a9b5c"></span>LH positive</span><span class="legend-item"><span class="legend-dot" style="background:#9a9a9a"></span>LH negative</span><span class="legend-item"><span class="legend-dot" style="background:#7a6b73"></span>note</span></div>
+    </div>
+  
+    <div class="section">
+      <h2 class="section-title">Test Results</h2>
+      
+        <div class="test-row">
+          <div class="test-date">Mar 29</div>
+          <div class="test-badge badge-positive">POSITIVE</div>
+          <div class="test-body">
+            <div class="test-title">hCG</div>
+            <div class="test-reasoning">test line clearly darker than the 03-27 strip → POSITIVE, progressing. confidence: high</div>
+            
+          </div>
+        </div>
+        <div class="test-row">
+          <div class="test-date">Mar 27</div>
+          <div class="test-badge badge-positive">POSITIVE</div>
+          <div class="test-body">
+            <div class="test-title">hCG</div>
+            <div class="test-reasoning">very faint test line next to valid control → POSITIVE (faint). confidence: medium</div>
+            
+          </div>
+        </div>
+        <div class="test-row">
+          <div class="test-date">Feb 13</div>
+          <div class="test-badge badge-positive">POSITIVE</div>
+          <div class="test-body">
+            <div class="test-title">LH</div>
+            <div class="test-reasoning">test line darker than control → POSITIVE (surge). confidence: high</div>
+            
+          </div>
+        </div>
+        <div class="test-row">
+          <div class="test-date">Jan 17</div>
+          <div class="test-badge badge-positive">POSITIVE</div>
+          <div class="test-body">
+            <div class="test-title">LH</div>
+            <div class="test-reasoning">test line as dark as control → POSITIVE (surge). confidence: high</div>
+            
+          </div>
+        </div>
+        <div class="test-row">
+          <div class="test-date">Jan 16</div>
+          <div class="test-badge badge-negative">NEGATIVE</div>
+          <div class="test-body">
+            <div class="test-title">LH</div>
+            <div class="test-reasoning">test line close to control, slightly fainter → NEGATIVE. confidence: medium</div>
+            
+          </div>
+        </div>
+        <div class="test-row">
+          <div class="test-date">Jan 15</div>
+          <div class="test-badge badge-negative">NEGATIVE</div>
+          <div class="test-body">
+            <div class="test-title">LH</div>
+            <div class="test-reasoning">test line fainter than control → NEGATIVE. confidence: high</div>
+            
+          </div>
+        </div>
+    </div>
+  
+    <div class="section">
+      <h2 class="section-title">Full Log</h2>
+      
+        <div class="log-row">
+          <div class="log-date">Apr 10</div>
+          <div class="log-summary">nausea, food aversion (coffee)</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Apr 2</div>
+          <div class="log-summary">nausea (mild, mornings), fatigue</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Mar 29</div>
+          <div class="log-summary">hCG POSITIVE; Switched to pregnancy mode. LMP set to 2025-03-02.</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Mar 27</div>
+          <div class="log-summary">hCG POSITIVE</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Mar 19</div>
+          <div class="log-summary">fatigue, sore breasts</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Mar 2</div>
+          <div class="log-summary">period (light)</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Feb 13</div>
+          <div class="log-summary">LH POSITIVE; Peak day felt earlier than last cycle — day 13 vs day 17.</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Feb 11</div>
+          <div class="log-summary">headache</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Jan 31</div>
+          <div class="log-summary">period (medium)</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Jan 17</div>
+          <div class="log-summary">LH POSITIVE; mild cramps, slight breast tenderness</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Jan 16</div>
+          <div class="log-summary">LH NEGATIVE</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Jan 15</div>
+          <div class="log-summary">LH NEGATIVE</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Jan 14</div>
+          <div class="log-summary">spotting</div>
+        </div>
+        <div class="log-row">
+          <div class="log-date">Jan 3</div>
+          <div class="log-summary">period (medium)</div>
+        </div>
     </div>
 
-    <div class="entry">
-      <div class="entry-date">Apr 2, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--symptom">symptom</span>
-        <span class="field"><b>items:</b> nausea (mild, mornings), fatigue</span>
-      </div>
-    </div>
+  <div class="footer-note">
+    Personal informational tracker — not a medical device. Vision reads are an assist;
+    the value you confirm is what's stored.<br>
+    Data source: record.md. Regenerate this page any time by asking
+    "update the dashboard".
+  </div>
 
-    <div class="entry">
-      <div class="entry-date">Mar 29, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--note">note</span>
-        <span class="field"><b>notes:</b> Switched to pregnancy mode. LMP set to 2025-03-02.</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Mar 29, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--test">test · hCG</span>
-        <span class="field"><b>confirmed:</b> POSITIVE</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Mar 27, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--test">test · hCG</span>
-        <span class="field"><b>confirmed:</b> POSITIVE</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Mar 19, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--symptom">symptom</span>
-        <span class="field"><b>items:</b> fatigue, sore breasts</span> <span class="field"><b>notes:</b> more tired than usual this week</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Mar 2, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--period">period</span>
-        <span class="field"><b>start:</b> 2025-03-02</span> <span class="field"><b>end:</b> 2025-03-06</span> <span class="field"><b>flow:</b> light</span> <span class="field"><b>notes:</b> lighter than usual</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Feb 13, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--note">note</span>
-        <span class="field"><b>notes:</b> Peak day felt earlier than last cycle — day 13 vs day 17.</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Feb 13, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--test">test · LH</span>
-        <span class="field"><b>confirmed:</b> POSITIVE</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Feb 11, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--symptom">symptom</span>
-        <span class="field"><b>items:</b> headache</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Jan 31, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--period">period</span>
-        <span class="field"><b>start:</b> 2025-01-31</span> <span class="field"><b>end:</b> 2025-02-04</span> <span class="field"><b>flow:</b> medium</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Jan 17, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--symptom">symptom</span>
-        <span class="field"><b>items:</b> mild cramps, slight breast tenderness</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Jan 17, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--test">test · LH</span>
-        <span class="field"><b>confirmed:</b> POSITIVE</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Jan 16, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--test">test · LH</span>
-        <span class="field"><b>confirmed:</b> NEGATIVE</span> <span class="field"><b>notes:</b> one really was fainter, not just lighting. Surge was still building.</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Jan 15, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--test">test · LH</span>
-        <span class="field"><b>confirmed:</b> NEGATIVE</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Jan 14, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--symptom">symptom</span>
-        <span class="field"><b>items:</b> spotting</span>
-      </div>
-    </div>
-
-    <div class="entry">
-      <div class="entry-date">Jan 3, 2025</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--period">period</span>
-        <span class="field"><b>start:</b> 2025-01-03</span> <span class="field"><b>end:</b> 2025-01-07</span> <span class="field"><b>flow:</b> medium</span>
-      </div>
-    </div>
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('dr-claudia-theme', next);
+    }
+    const saved = localStorage.getItem('dr-claudia-theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
 </body>
 </html>

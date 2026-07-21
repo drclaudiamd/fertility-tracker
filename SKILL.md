@@ -81,9 +81,18 @@ Print all entries in chronological order (or a date range if asked).
 ### `/fertility-tracker dashboard`
 Render the ledger as a local HTML dashboard: `python3 scripts/dashboard.py
 ~/.fertility-tracker/record.md --out ~/.fertility-tracker/dashboard.html`, then
-open it (`open` on macOS). The page shows the same status cards as `status`
-plus the full timeline, and has a **Save as PDF** button (triggers the
-browser print dialog — no server, no upload, stays local).
+open it (`open` on macOS). The page has: a status summary (current
+type/result, gestational age + due date in pregnancy mode, or cycle day +
+fertile window otherwise) with a plain-language banner; a visual cycle
+timeline (period bars, spotting/LH/note dots, a "today" marker); detailed
+test results with reasoning and a photo thumbnail when the file exists
+locally; and a condensed full log grouped by day. Light/dark theme toggle,
+and a **Download PDF** button (opens the browser's print dialog — no
+server, no upload, stays local).
+
+If asked to regenerate or update the dashboard after logging something new,
+just re-run the same script — it always renders fresh from the current
+ledger.
 
 ### `/fertility-tracker help`
 List commands.

@@ -3,9 +3,11 @@
 
 Reads record.md, computes the same status/prediction logic described in
 SKILL.md (cycle day, fertile window, pregnancy mode), and writes a single
-HTML file with inline CSS/JS. The page has a "Save as PDF" button that
-triggers the browser's print dialog (Save as PDF) — no server, no deps
-beyond the stdlib.
+HTML file with inline CSS/JS — a status summary, a visual cycle timeline,
+detailed test results (with photo thumbnails if the files exist locally),
+and a condensed full log. Has a light/dark theme toggle and a Download PDF
+button (opens the browser's print dialog — no server, no deps beyond the
+stdlib, nothing leaves the machine).
 
 Usage:
     dashboard.py RECORD.md [--out OUT.html] [--asof YYYY-MM-DD]
@@ -13,10 +15,19 @@ Usage:
 
 import argparse
 import html
+import os
 import re
 from datetime import date, datetime, timedelta
 
 ENTRY_RE = re.compile(r"^### (\d{4}-\d{2}-\d{2}) · (\w+)(?: · (\w+))?\s*$")
+
+EVENT_COLORS = {
+    "period": "#c0335a",
+    "spotting": "#e59a6a",
+    "LH-positive": "#3a9b5c",
+    "LH-negative": "#9a9a9a",
+    "note": "#7a6b73",
+}
 
 
 def parse_date(s):
@@ -87,15 +98,15 @@ def compute_status(config, entries, asof):
         gaps = [(b - a).days for a, b in zip(starts, starts[1:])]
         avg_len = round(sum(gaps) / len(gaps))
 
-    fertile_window = None
+    fertile_window = ovulation_est = None
     lh_tests = [t for t in tests if t.get("subtype") == "LH" and t.get("confirmed") == "POSITIVE"]
     if lh_tests:
-        peak = max(t["date"] for t in lh_tests)
-        fertile_window = (peak, peak + timedelta(days=1))
+        ovulation_est = max(t["date"] for t in lh_tests)
+        fertile_window = (ovulation_est, ovulation_est + timedelta(days=1))
     elif starts and avg_len:
         next_period = starts[-1] + timedelta(days=avg_len)
-        ovulation = next_period - timedelta(days=14)
-        fertile_window = (ovulation - timedelta(days=5), ovulation)
+        ovulation_est = next_period - timedelta(days=14)
+        fertile_window = (ovulation_est - timedelta(days=5), ovulation_est)
 
     pregnancy_mode = config.get("mode") == "pregnancy"
     due_date = gestational_age = None
@@ -111,6 +122,7 @@ def compute_status(config, entries, asof):
         "cycle_day": cycle_day,
         "avg_len": avg_len,
         "fertile_window": fertile_window,
+        "ovulation_est": ovulation_est,
         "pregnancy_mode": pregnancy_mode,
         "due_date": due_date,
         "gestational_age": gestational_age,
@@ -123,49 +135,172 @@ def fmt_date(d):
     return d.strftime("%b %-d, %Y") if d else "—"
 
 
-def render_card(label, value, sub=""):
+def fmt_date_short(d):
+    return d.strftime("%b %-d")
+
+
+def render_card(label, value, sub="", accent=False):
     sub_html = f'<div class="card-sub">{html.escape(sub)}</div>' if sub else ""
+    cls = "card-value accent" if accent else "card-value"
     return f"""
     <div class="card">
       <div class="card-label">{html.escape(label)}</div>
-      <div class="card-value">{html.escape(str(value))}</div>
+      <div class="{cls}">{html.escape(str(value))}</div>
       {sub_html}
     </div>"""
 
 
-def render_timeline_entry(e):
-    tag = e["type"] if not e.get("subtype") else f'{e["type"]} · {e["subtype"]}'
-    detail_parts = []
-    for key in ("start", "end", "flow", "items", "confirmed", "notes"):
-        if e.get(key):
-            detail_parts.append(f'<span class="field"><b>{key}:</b> {html.escape(e[key])}</span>')
-    details = " ".join(detail_parts)
+def status_banner(config, status, entries, asof):
+    positive_tests = [e for e in entries if e["type"] == "test" and e.get("confirmed") == "POSITIVE"]
+    if status["pregnancy_mode"]:
+        last_positive = max((t for t in positive_tests if t.get("subtype") == "hCG"), key=lambda t: t["date"], default=None)
+        parts = ["<strong>Pregnancy confirmed.</strong>"]
+        if last_positive:
+            parts.append(f'Positive hCG on {fmt_date(last_positive["date"])}.')
+        if status["ovulation_est"]:
+            parts.append(f'Estimated ovulation ~{fmt_date(status["ovulation_est"])}.')
+        parts.append("Due date is a Naegele estimate from LMP — confirm with a clinician.")
+        return "positive", " ".join(parts)
+    if status["last_test"] and status["last_test"].get("confirmed") == "POSITIVE" and status["last_test"].get("subtype") == "LH":
+        return "positive", f'<strong>LH surge detected</strong> on {fmt_date(status["last_test"]["date"])} — fertile window is now through the next ~2 days.'
+    if status["fertile_window"]:
+        lo, hi = status["fertile_window"]
+        return "neutral", f'No confirmed surge yet. Estimated fertile window: <strong>{fmt_date(lo)} – {fmt_date(hi)}</strong> (based on average cycle length).'
+    return "neutral", "Not enough data yet for a fertile-window estimate — log a period or two, or an LH test."
+
+
+def render_timeline_bar(entries, status, asof):
+    if not entries:
+        return ""
+    all_dates = [e["date"] for e in entries] + [asof]
+    lo, hi = min(all_dates), max(all_dates)
+    span = max((hi - lo).days, 1)
+
+    def pct(d):
+        return round((d - lo).days / span * 100, 2)
+
+    segments = []
+    dots = []
+    for e in entries:
+        if e["type"] == "period" and e.get("start"):
+            start = e["date"]
+            end = parse_date(e["end"]) if e.get("end") and re.match(r"\d{4}-\d{2}-\d{2}", e["end"]) else start
+            segments.append((pct(start), pct(end), EVENT_COLORS["period"], "period"))
+        elif e["type"] == "symptom" and "spotting" in e.get("items", "").lower():
+            dots.append((pct(e["date"]), EVENT_COLORS["spotting"], "spotting"))
+        elif e["type"] == "test" and e.get("subtype") == "LH":
+            key = "LH-positive" if e.get("confirmed") == "POSITIVE" else "LH-negative"
+            dots.append((pct(e["date"]), EVENT_COLORS[key], f'LH {e.get("confirmed", "?").lower()}'))
+        elif e["type"] == "note":
+            dots.append((pct(e["date"]), EVENT_COLORS["note"], "note"))
+
+    seg_html = "".join(
+        f'<div class="tl-segment" style="left:{a}%;width:{max(b - a, 0.6)}%;background:{c}" title="{html.escape(label)}"></div>'
+        for a, b, c, label in segments
+    )
+    dot_html = "".join(
+        f'<div class="tl-dot" style="left:{p}%;background:{c}" title="{html.escape(label)}"></div>'
+        for p, c, label in dots
+    )
+    today_pct = pct(asof)
+    legend_items = [
+        ("period", EVENT_COLORS["period"]), ("spotting", EVENT_COLORS["spotting"]),
+        ("LH positive", EVENT_COLORS["LH-positive"]), ("LH negative", EVENT_COLORS["LH-negative"]),
+        ("note", EVENT_COLORS["note"]),
+    ]
+    legend_html = "".join(
+        f'<span class="legend-item"><span class="legend-dot" style="background:{c}"></span>{html.escape(label)}</span>'
+        for label, c in legend_items
+    )
+
     return f"""
-    <div class="entry">
-      <div class="entry-date">{fmt_date(e["date"])}</div>
-      <div class="entry-body">
-        <span class="entry-tag entry-tag--{e["type"]}">{html.escape(tag)}</span>
-        {details}
+    <div class="section">
+      <h2 class="section-title">Cycle Timeline</h2>
+      <div class="tl-track">
+        <div class="tl-line"></div>
+        {seg_html}
+        {dot_html}
+        <div class="tl-today" style="left:{today_pct}%"><span>today</span></div>
       </div>
+      <div class="legend">{legend_html}</div>
     </div>"""
 
 
-def render_html(config, entries, status, asof):
+def render_test_results(entries, record_dir):
+    tests = [e for e in entries if e["type"] == "test"]
+    if not tests:
+        return ""
+    rows = []
+    for t in sorted(tests, key=lambda e: e["date"], reverse=True):
+        badge_cls = "badge-positive" if t.get("confirmed") == "POSITIVE" else "badge-negative" if t.get("confirmed") == "NEGATIVE" else "badge-neutral"
+        thumb_html = ""
+        photo = t.get("photo", "").split(" ")[0] if t.get("photo") else ""
+        if photo:
+            photo_path = os.path.join(record_dir, photo)
+            if os.path.isfile(photo_path):
+                thumb_html = f'<img class="thumb" src="{html.escape(photo)}" alt="test strip photo">'
+        reasoning = t.get("vision", "")
+        rows.append(f"""
+        <div class="test-row">
+          <div class="test-date">{fmt_date_short(t["date"])}</div>
+          <div class="test-badge {badge_cls}">{html.escape(t.get("confirmed", "?"))}</div>
+          <div class="test-body">
+            <div class="test-title">{html.escape(t.get("subtype", ""))}</div>
+            <div class="test-reasoning">{html.escape(reasoning)}</div>
+            {thumb_html}
+          </div>
+        </div>""")
+    return f"""
+    <div class="section">
+      <h2 class="section-title">Test Results</h2>
+      {"".join(rows)}
+    </div>"""
+
+
+def render_full_log(entries):
+    by_date = {}
+    for e in entries:
+        by_date.setdefault(e["date"], []).append(e)
+    rows = []
+    for d in sorted(by_date, reverse=True):
+        day_entries = by_date[d]
+        parts = []
+        for e in day_entries:
+            if e["type"] == "period":
+                parts.append(f'period ({e.get("flow", "")})' if e.get("flow") else "period")
+            elif e["type"] == "test":
+                parts.append(f'{e.get("subtype", "test")} {e.get("confirmed", "?")}')
+            elif e["type"] == "symptom":
+                parts.append(e.get("items", "symptom"))
+            elif e["type"] == "note":
+                parts.append(e.get("notes", "note"))
+        rows.append(f"""
+        <div class="log-row">
+          <div class="log-date">{fmt_date_short(d)}</div>
+          <div class="log-summary">{html.escape("; ".join(parts))}</div>
+        </div>""")
+    return f"""
+    <div class="section">
+      <h2 class="section-title">Full Log</h2>
+      {"".join(rows)}
+    </div>"""
+
+
+def render_html(config, entries, status, asof, record_dir):
     cards = []
     if status["pregnancy_mode"]:
+        cards.append(render_card("Status", "hCG+", accent=True))
         cards.append(render_card("Gestational age", f'{status["gestational_age"] // 7}w {status["gestational_age"] % 7}d' if status["gestational_age"] is not None else "—"))
-        cards.append(render_card("Estimated due date", fmt_date(status["due_date"]), "Naegele estimate — confirm with a clinician"))
+        cards.append(render_card("Estimated due date", fmt_date(status["due_date"])))
     else:
         cards.append(render_card("Cycle day", status["cycle_day"] if status["cycle_day"] else "—"))
         cards.append(render_card("Avg cycle length", f'{status["avg_len"]}d' if status["avg_len"] else "—"))
         if status["fertile_window"]:
             lo, hi = status["fertile_window"]
-            cards.append(render_card("Fertile window", f"{fmt_date(lo)} – {fmt_date(hi)}"))
-    if status["last_test"]:
-        t = status["last_test"]
-        cards.append(render_card("Last test", f'{t.get("subtype", "")} · {t.get("confirmed", "?")}', fmt_date(t["date"])))
+            cards.append(render_card("Fertile window", f"{fmt_date_short(lo)} – {fmt_date_short(hi)}"))
 
-    timeline_html = "\n".join(render_timeline_entry(e) for e in reversed(entries))
+    banner_kind, banner_text = status_banner(config, status, entries, asof)
+    lmp_html = f' · LMP {fmt_date(parse_date(config["lmp"]))}' if config.get("lmp") else ""
 
     return f"""<!doctype html>
 <html>
@@ -174,44 +309,113 @@ def render_html(config, entries, status, asof):
 <title>Dr. Claudia — Dashboard</title>
 <style>
   :root {{
-    --bg: #faf7f5; --card-bg: #ffffff; --ink: #2a1f2b; --muted: #7a6b73;
-    --accent: #b3597a; --border: #ece2e6;
+    --bg: #f4f1ef; --card-bg: #ffffff; --ink: #24202a; --muted: #756e78;
+    --accent: #b3597a; --border: #eae5e8;
+    --pos-bg: #e6f4ea; --pos-ink: #1e7a3d; --neu-bg: #f1eef0; --neu-ink: #756e78;
+  }}
+  [data-theme="dark"] {{
+    --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
+    --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
   }}
   @media (prefers-color-scheme: dark) {{
-    :root {{ --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33; }}
+    :root:not([data-theme="light"]) {{
+      --bg: #1b1418; --card-bg: #251b21; --ink: #f1e7ea; --muted: #a5919b; --border: #3a2c33;
+      --pos-bg: #16301f; --pos-ink: #6fd190; --neu-bg: #2c232a; --neu-ink: #a5919b;
+    }}
   }}
   * {{ box-sizing: border-box; }}
   body {{
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: var(--bg); color: var(--ink);
-    max-width: 720px; margin: 0 auto; padding: 32px 20px 80px;
+    max-width: 760px; margin: 0 auto; padding: 32px 20px 80px;
   }}
-  h1 {{ font-size: 1.4rem; margin-bottom: 4px; }}
-  .subtitle {{ color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }}
-  .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 32px; }}
-  .card {{ background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }}
-  .card-label {{ font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }}
-  .card-value {{ font-size: 1.3rem; font-weight: 600; margin-top: 4px; }}
-  .card-sub {{ font-size: 0.75rem; color: var(--muted); margin-top: 4px; }}
-  .entry {{ display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }}
-  .entry-date {{ width: 100px; flex-shrink: 0; color: var(--muted); font-size: 0.85rem; }}
-  .entry-tag {{ display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--border); margin-right: 8px; }}
-  .field {{ font-size: 0.85rem; color: var(--muted); margin-right: 10px; }}
-  #save-pdf {{
-    position: fixed; top: 20px; right: 20px; background: var(--accent); color: #fff;
-    border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.9rem;
-    cursor: pointer;
+  .topbar {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }}
+  h1 {{ font-size: 1.4rem; margin: 0 0 4px; }}
+  .subtitle {{ color: var(--muted); font-size: 0.85rem; }}
+  .buttons {{ display: flex; gap: 8px; }}
+  .pill-btn {{
+    background: var(--card-bg); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; cursor: pointer;
   }}
-  @media print {{ #save-pdf {{ display: none; }} body {{ max-width: none; }} }}
+  .pill-btn.primary {{ background: var(--accent); color: #fff; border: none; }}
+  .section {{ background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }}
+  .section-title {{ font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 14px; }}
+  .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }}
+  .card {{ padding: 4px 0; }}
+  .card-label {{ font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }}
+  .card-value {{ font-size: 1.35rem; font-weight: 600; margin-top: 4px; }}
+  .card-value.accent {{ color: var(--pos-ink); }}
+  .card-sub {{ font-size: 0.72rem; color: var(--muted); margin-top: 2px; }}
+  .banner {{ border-radius: 10px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }}
+  .banner.positive {{ background: var(--pos-bg); color: var(--pos-ink); }}
+  .banner.neutral {{ background: var(--neu-bg); color: var(--neu-ink); }}
+  .tl-track {{ position: relative; height: 40px; margin: 20px 8px 8px; }}
+  .tl-line {{ position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: var(--border); transform: translateY(-50%); }}
+  .tl-segment {{ position: absolute; top: 50%; height: 6px; border-radius: 3px; transform: translateY(-50%); }}
+  .tl-dot {{ position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); }}
+  .tl-today {{ position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--accent); }}
+  .tl-today span {{ position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent); font-weight: 600; white-space: nowrap; }}
+  .legend {{ display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; font-size: 0.75rem; color: var(--muted); }}
+  .legend-item {{ display: flex; align-items: center; gap: 5px; }}
+  .legend-dot {{ width: 8px; height: 8px; border-radius: 50%; display: inline-block; }}
+  .test-row {{ display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }}
+  .test-row:last-child {{ border-bottom: none; }}
+  .test-date {{ width: 60px; flex-shrink: 0; font-size: 0.8rem; color: var(--muted); padding-top: 2px; }}
+  .test-badge {{ flex-shrink: 0; height: fit-content; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }}
+  .badge-positive {{ background: var(--pos-bg); color: var(--pos-ink); }}
+  .badge-negative {{ background: var(--neu-bg); color: var(--neu-ink); }}
+  .badge-neutral {{ background: var(--neu-bg); color: var(--neu-ink); }}
+  .test-title {{ font-weight: 600; font-size: 0.9rem; margin-bottom: 2px; }}
+  .test-reasoning {{ font-size: 0.82rem; color: var(--muted); line-height: 1.4; }}
+  .thumb {{ margin-top: 8px; max-width: 90px; border-radius: 6px; display: block; }}
+  .log-row {{ display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }}
+  .log-row:last-child {{ border-bottom: none; }}
+  .log-date {{ width: 60px; flex-shrink: 0; color: var(--muted); }}
+  .footer-note {{ font-size: 0.75rem; color: var(--muted); line-height: 1.5; margin-top: 24px; }}
+  @media print {{ .buttons {{ display: none; }} body {{ max-width: none; }} }}
 </style>
 </head>
 <body>
-  <button id="save-pdf" onclick="window.print()">Save as PDF</button>
-  <h1>Dr. Claudia</h1>
-  <div class="subtitle">As of {fmt_date(asof)}</div>
-  <div class="cards">{"".join(cards)}</div>
-  <h2 style="font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;">Timeline</h2>
-  {timeline_html}
+  <div class="topbar">
+    <div>
+      <h1>Dr. Claudia</h1>
+      <div class="subtitle">Private · local only · updated {fmt_date(asof)} · mode: {html.escape(config.get("mode", "cycle"))}{lmp_html}</div>
+    </div>
+    <div class="buttons">
+      <button class="pill-btn" onclick="toggleTheme()">◐ theme</button>
+      <button class="pill-btn primary" onclick="window.print()">⬇ Download PDF</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Status</div>
+    <div class="cards">{"".join(cards)}</div>
+    <div class="banner {banner_kind}">{banner_text}</div>
+  </div>
+
+  {render_timeline_bar(entries, status, asof)}
+  {render_test_results(entries, record_dir)}
+  {render_full_log(entries)}
+
+  <div class="footer-note">
+    Personal informational tracker — not a medical device. Vision reads are an assist;
+    the value you confirm is what's stored.<br>
+    Data source: record.md. Regenerate this page any time by asking
+    "update the dashboard".
+  </div>
+
+  <script>
+    function toggleTheme() {{
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('dr-claudia-theme', next);
+    }}
+    const saved = localStorage.getItem('dr-claudia-theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
 </body>
 </html>"""
 
@@ -228,8 +432,9 @@ def main():
     config, entries = parse_record(text)
     asof = parse_date(args.asof) if args.asof else date.today()
     status = compute_status(config, entries, asof)
+    record_dir = os.path.dirname(os.path.abspath(args.record))
 
-    out_html = render_html(config, entries, status, asof)
+    out_html = render_html(config, entries, status, asof, record_dir)
     with open(args.out, "w") as f:
         f.write(out_html)
     print(f"wrote {args.out}")

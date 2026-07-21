@@ -34,16 +34,17 @@ The point isn't just logging — it's combining everything you've got
 figure out when you're most fertile, not just guessing from a generic
 28-day calendar.
 
-**Open the dashboard** whenever you want the full picture, or **save it as
-a PDF**:
+**Open the dashboard** whenever you want the full picture, or **download it
+as a PDF**:
    ```
    /fertility-tracker dashboard
    ```
-   This renders `~/.fertility-tracker/dashboard.html` — cycle day, fertile
-   window, last test, and (in pregnancy mode) gestational age and estimated
-   due date, plus the full timeline. Click **Save as PDF** on the page itself
-   to export it — that's just the browser's print dialog, so nothing leaves
-   your machine.
+   This renders `~/.fertility-tracker/dashboard.html` — a status summary
+   (cycle day and fertile window, or gestational age and due date in
+   pregnancy mode), a visual cycle timeline, detailed test results with
+   photos, and a condensed full log. Light/dark theme toggle built in. Click
+   **Download PDF** on the page itself to export it — that's just the
+   browser's print dialog, so nothing leaves your machine.
 
 ## Example output
 
